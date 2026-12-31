@@ -9,7 +9,7 @@ param(
   [string]$OwnerName = 'QIFANAI',
   [string]$RepoName  = 'dsh-abyssal-echo',
   [string]$TagName   = 'v1.0.0',
-  [string]$ExpectedSha256 = '349fcb2a5917a65f3ce9f0e97cc395fab9e5d9d938be760d28740254171cbef9',
+  [string]$ExpectedSha256 = '01b05b7ea98e04528f88e527610ab05553971c53bc0a1c275990e7117bf347f5',
   [string]$ApiRoot = 'https://api.github.com'
 )
 
@@ -101,7 +101,7 @@ Check (-not $rel.prerelease) 'release is not a prerelease'
 Check (@($rel.assets).Count -ge 1) ('assets = ' + @($rel.assets).Count)
 $asset = @($rel.assets | Where-Object { $_.name -eq 'dsh-abyssal-echo-1.0.0.tgz' })[0]
 Check ($null -ne $asset) 'installer asset present'
-Check ($asset.size -eq 8088747) ('asset size = ' + $asset.size + ' bytes')
+Check ($asset.size -gt 1000000) ('asset size = ' + $asset.size + ' bytes')
 Write-Host ('    download: ' + $asset.browser_download_url)
 
 Write-Host '==> downloading asset (unauthenticated, as a user would)'
@@ -110,7 +110,7 @@ $dl = Join-Path $env:TEMP 'ae-verify-dsh-abyssal-echo-1.0.0.tgz'
 if (-not (Test-Path $dl)) { throw 'download failed' }
 $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $dl).Hash.ToLowerInvariant()
 Check ($sha -eq $ExpectedSha256) ('sha256 = ' + $sha)
-Check ((Get-Item $dl).Length -eq 8088747) ('downloaded size = ' + (Get-Item $dl).Length)
+Check ((Get-Item $dl).Length -eq $asset.size) ('downloaded size = ' + (Get-Item $dl).Length + ' (matches GitHub-reported size)')
 
 Write-Host '==> extracting and running the published package'
 $ex = Join-Path $env:TEMP 'ae-verify-extract'

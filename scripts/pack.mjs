@@ -41,7 +41,7 @@ entries.sort((a, b) => a.rel < b.rel ? -1 : 1)
 
 /* deterministic ustar */
 function octal(n, len) { return n.toString(8).padStart(len - 1, '0') + '\0' }
-function tarHeader(name, size, mode, mtime) {
+function tarHeader(name, size, mode, mtime, typeflag) {
   const h = Buffer.alloc(512, 0)
   let n = name
   let prefix = ''
@@ -56,7 +56,7 @@ function tarHeader(name, size, mode, mtime) {
   h.write(octal(size, 12), 124, 12, 'ascii')
   h.write(octal(mtime, 12), 136, 12, 'ascii')
   h.write('        ', 148, 8, 'ascii')
-  h.write('0', 156, 1, 'ascii')
+  h.write(typeflag || '0', 156, 1, 'ascii')
   h.write('ustar\0', 257, 6, 'ascii')
   h.write('00', 263, 2, 'ascii')
   h.write('root', 265, 32, 'ascii')
@@ -75,7 +75,7 @@ for (const e of entries) {
   const parts = ('package/' + e.rel).split('/')
   for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'))
 }
-for (const d of [...dirs].sort()) chunks.push(tarHeader(d + '/', 0, 0o755, MTIME))
+for (const d of [...dirs].sort()) chunks.push(tarHeader(d + '/', 0, 0o755, MTIME, '5'))
 for (const e of entries) {
   const name = 'package/' + e.rel
   const mode = /\.(sh|cmd)$/.test(e.rel) ? 0o755 : 0o644
