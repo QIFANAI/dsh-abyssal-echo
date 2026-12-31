@@ -185,6 +185,17 @@ if (-not $SkipRepo) {
   }
   Write-Ok 'main updated'
 
+  Write-Step ('Syncing tag ' + $Tag)
+  try {
+    $tagRef = Invoke-Api -Method GET -Uri ($ApiRoot + '/repos/' + $Owner + '/' + $Repo + '/git/ref/tags/' + $Tag)
+    if ($tagRef.object.sha -ne $commit.sha) {
+      Invoke-Api -Method PATCH -Uri ($ApiRoot + '/repos/' + $Owner + '/' + $Repo + '/git/refs/tags/' + $Tag) -Body @{ sha = $commit.sha; force = $true } | Out-Null
+      Write-Ok ('tag moved ' + $tagRef.object.sha.Substring(0,7) + ' -> ' + $commit.sha.Substring(0,7))
+    } else {
+      Write-Ok ('tag already at ' + $commit.sha.Substring(0,7))
+    }
+  } catch { Write-Warn ('tag sync skipped: ' + $_.Exception.Message) }
+
   Write-Step 'Repository settings'
   try {
     Invoke-Api -Method PATCH -Uri ($ApiRoot + '/repos/' + $Owner + '/' + $Repo) -Body @{
@@ -192,10 +203,17 @@ if (-not $SkipRepo) {
       has_wiki        = $false
       default_branch  = 'main'
       description     = 'Abyssal Echo - a DeepSeek Harness (DSH) plugin that turns Agent runs into a WebGL2 deep-sea sonar theatre. Live session telemetry (read-only, privacy-first) or a 150s offline replay.'
-      topics          = @('dsh','deepseek-harness','dsh-plugin','agent','telemetry','webgl2','dashboard','sonar')
     } | Out-Null
-    Write-Ok 'topics + default branch set'
+    Write-Ok 'description + default branch set'
   } catch { Write-Warn ('settings skipped: ' + $_.Exception.Message) }
+
+  Write-Step 'Repository topics'
+  try {
+    Invoke-Api -Method PUT -Uri ($ApiRoot + '/repos/' + $Owner + '/' + $Repo + '/topics') -Body @{
+      names = @('dsh','deepseek-harness','dsh-plugin','agent','telemetry','webgl2','dashboard','sonar','deepsea','visualization')
+    } | Out-Null
+    Write-Ok 'topics set'
+  } catch { Write-Warn ('topics skipped: ' + $_.Exception.Message) }
 }
 
 # ---------------------------------------------------------------- release
