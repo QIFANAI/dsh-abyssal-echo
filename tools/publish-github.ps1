@@ -257,11 +257,13 @@ MIT licensed. All graphics, shaders, script and code are original to this projec
   }
 
   Write-Step ('Uploading ' + $assetName + ' (' + [math]::Round((Get-Item $AssetPath).Length / 1KB, 1) + ' KB)')
-  $h = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'dsh-abyssal-echo-publisher' }
-  $uploadUri = $UploadRoot + '/repos/' + $Owner + '/' + $Repo + '/releases/' + $release.id + '/assets?name=' + [uri]::EscapeDataString($assetName)
-  $resp = Invoke-WebRequest -Method POST -Uri $uploadUri -Headers $h -InFile $AssetPath -ContentType 'application/octet-stream' -ErrorAction Stop -UseBasicParsing
-  $up = $resp.Content | ConvertFrom-Json
-  Write-Ok ('asset uploaded: ' + $up.browser_download_url)
+  # The asset upload is delegated to upload-asset.ps1, which uses the system curl.exe
+  # (HTTP/1.1 + --ssl-no-revoke). PowerShell's Invoke-WebRequest -InFile is unreliable for
+  # multi-MB bodies on this platform (the connection gets reset mid-transfer).
+  $uploader = Join-Path $PSScriptRoot 'upload-asset.ps1'
+  if (-not (Test-Path $uploader)) { throw 'tools/upload-asset.ps1 is missing' }
+  & $uploader -Owner $Owner -Repo $Repo -Tag $Tag -AssetPath $AssetPath
+  Write-Ok 'asset uploaded'
 }
 
 # ---------------------------------------------------------------- report
