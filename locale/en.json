@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Abyssal Echo · Agent Command Deck",
+    "description": "Turns invisible DSH agent activity into an orbitable, diveable, replayable deep-sea sonar theatre: a real WebGL2 iridescent whale, sonar dome, task chart and pod formation. Choose whether to hook into live DSH session events (read-only, privacy-first, no message bodies) or play the 150s offline replay show; in-DSH fullscreen overlay, second-screen mode and a settings page. Windows / macOS, no runtime dependencies.",
+    "detail": "docs/DETAIL.md"
+  }
+}

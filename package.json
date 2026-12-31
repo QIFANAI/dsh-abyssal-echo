@@ -1,0 +1,70 @@
+{
+  "name": "dsh-abyssal-echo",
+  "version": "1.0.0",
+  "description": "深渊回响 ABYSSAL ECHO · DeepSeek Harness Agent 作战大屏插件：真实 WebGL2 深海声呐场，可选择接入 DSH 会话的实时事件数据（只读、隐私优先、不读对话正文），或播放 150 秒离线回放演示。DSH 内全屏覆盖层 + 第二屏大屏模式 + 设置页；无运行时 npm 依赖，Windows / macOS 通用。",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "assets/screen.html",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "scripts/host-smoke.mjs",
+    "scripts/build.mjs",
+    "scripts/pack.mjs",
+    "docs/DETAIL.zh.md",
+    "docs/DETAIL.md",
+    "docs/screenshots",
+    "INSTALL_FOR_DSH.md",
+    "INSTALL.md",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": "^0.4.0-rc.1"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "agent",
+    "telemetry",
+    "command-deck",
+    "abyssal-echo",
+    "live",
+    "webgl2",
+    "dashboard"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QIFANAI/dsh-abyssal-echo.git"
+  },
+  "homepage": "https://github.com/QIFANAI/dsh-abyssal-echo#readme",
+  "bugs": {
+    "url": "https://github.com/QIFANAI/dsh-abyssal-echo/issues"
+  },
+  "author": "QIFANAI"
+}

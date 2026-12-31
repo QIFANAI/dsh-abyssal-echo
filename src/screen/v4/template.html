@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>深渊回响 ABYSSAL ECHO · DSH Agent 作战大屏</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app" data-view="sonar" data-phase="idle">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="bm1" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#d9f7ff"/><stop offset=".5" stop-color="#5ee7ff"/><stop offset="1" stop-color="#7b6cff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="28" stroke="url(#bm1)" stroke-opacity=".3"/>
+          <path d="M32 5.5a26.5 26.5 0 0 1 22.95 13.25" stroke="#9ff0ff" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M59 32a27 27 0 0 1-13 23.2" stroke="#8a7dff" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="18.5" stroke="#5ee7ff" stroke-opacity=".22" stroke-dasharray="3 7"/>
+          <path d="M12.5 36.5c6.6-6.6 13.5-7 19.5-1.5 2.7 2.4 5 3 8.6 1.2-1 4.7-4.3 7.9-9.6 8.2-6.6.4-12.3-2.1-18.5-7.9Z" fill="url(#bm1)"/>
+          <path d="M40 36c3.2-4.8 7.6-7.4 12.5-8.2-2.1 4.7-4.8 8.2-8.9 10.2-1-1.2-2.1-1.9-3.6-2Z" fill="#7edcff" opacity=".9"/>
+          <circle cx="23.2" cy="37.2" r="1.6" fill="#04121e"/>
+          <path d="M32 10v5M32 49v5M10 32h5M49 32h5" stroke="#9fefff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-en">ABYSSAL <em>ECHO</em></div>
+        <div class="brand-cn">深渊回响 <i>/</i> DSH AGENT COMMAND DECK</div>
+      </div>
+    </div>
+
+    <div class="mission">
+      <div class="m-top"><span class="m-lbl">MISSION 001</span><span class="m-lbl dim">任务指令</span><i class="m-line"></i></div>
+      <div class="m-title" id="missionTitle"></div>
+      <div class="m-sub"><span id="mSession">SESSION 0x7E2-A</span><i>·</i><span id="mWork">E:\agent作战大屏</span><i>·</i><span class="m-mode">REPLAY CONCEPT</span></div>
+    </div>
+
+    <div class="top-right">
+      <div class="status-pill" id="statusPill" title="离线重现的 DSH 0.4 事件流">
+        <i></i><div><b>REPLAY</b><span>演示回放</span></div>
+      </div>
+      <div class="model-chip">
+        <span>INFERENCE</span>
+        <div><b>DeepSeek-V4.1-Flash-1214</b><em>思考 MAX</em></div>
+      </div>
+      <div class="views" id="views" role="tablist" aria-label="视角切换">
+        <button type="button" data-view="sonar" class="on" title="全景声呐 (1)"><i>01</i>全景声呐</button>
+        <button type="button" data-view="chart" title="任务海图 (2)"><i>02</i>任务海图</button>
+        <button type="button" data-view="formation" title="鲸群编队 (3)"><i>03</i>鲸群编队</button>
+      </div>
+      <div class="top-icons">
+        <button type="button" class="ic-btn" id="btnSound" title="环境音效 (M)" aria-label="声音">♪</button>
+        <button type="button" class="ic-btn" id="btnZen" title="沉浸模式 (H)" aria-label="沉浸模式">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg>
+        </button>
+        <button type="button" class="ic-btn" id="btnCodex" title="作战手册 (I)" aria-label="作战手册">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4.5h5.5c1 0 1.5.5 1.5 1.5v10c0-1-.7-1.5-1.7-1.5H4V4.5ZM16 4.5h-3.5c-1 0-1.5.5-1.5 1.5v10c0-1 .7-1.5 1.7-1.5H16V4.5Z"/></svg>
+        </button>
+        <button type="button" class="ic-btn" id="btnFull" title="全屏 (F)" aria-label="全屏">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3H3v4M13 3h4v4M7 17H3v-4M13 17h4v-4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cockpit">
+    <aside class="rail rail-left">
+      <section class="panel pod-panel">
+        <div class="p-head"><span class="idx">01</span><span class="p-cn">编队</span><span class="p-en">POD / FORMATION</span><span class="p-meta" id="formationMeta">—</span></div>
+        <div class="p-body pod-body"><div id="formationList"></div></div>
+      </section>
+      <section class="panel task-panel">
+        <div class="p-head"><span class="idx">02</span><span class="p-cn">任务海图</span><span class="p-en">TASK CHART</span><span class="p-meta" id="taskMeta">—</span></div>
+        <div class="p-body task-body"><div id="taskList"></div></div>
+      </section>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="全息声呐交互舞台">
+      <canvas id="gl"></canvas>
+      <canvas id="fx"></canvas>
+      <div class="stage-vignette" aria-hidden="true"></div>
+      <div class="stage-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+      <div class="stage-tl">
+        <div class="mode-chip"><i class="mode-dot"></i><b id="stageMode">全景声呐</b><em id="stageModeEn">SONAR ARRAY</em></div>
+        <div class="mode-sub" id="stageTag">SECTOR 07 · HADAL ZONE · 360° LIVE</div>
+      </div>
+      <div class="stage-legends" id="stageLegends"></div>
+
+      <div class="phase-pill" id="phaseRibbon" style="--phc:#a8ebff">
+        <span class="ph-glyph" id="phGlyph">◉</span>
+        <div class="ph-txt">
+          <div class="ph-line"><b id="phaseMain">待命</b><em id="phaseEn">AWAITING INPUT</em></div>
+          <div class="ph-sub" id="phaseSub">声呐静默值守 · 等待下一个任务</div>
+          <div class="ph-prog"><i id="phaseBar"></i></div>
+        </div>
+      </div>
+
+      <div class="stage-alert" id="stageAlert"><i></i><b id="alertTitle"></b><span id="alertText"></span></div>
+
+      <div class="nodes-layer" id="nodesLayer" aria-label="单元浮标"></div>
+      <div class="chart-layer" id="chartLayer" aria-label="任务节点"></div>
+
+      <div class="focus-card" id="focusCard" hidden></div>
+      <div class="chart-card" id="chartCard" hidden></div>
+
+      <div class="stage-bl"><i class="bl-dot"></i><span id="stageTurn">回合 T00 · 步骤 S00</span><i class="sep"></i><span id="stageElapsed">00:00</span></div>
+      <div class="stage-br"><i></i><span id="stageLink">ECHO LINK · REPLAY · DSH 0.4</span></div>
+
+      <div class="cam-dock" id="camDock">
+        <span class="cam-read" id="camRead">CAM · YAW 027° · PITCH 009°</span>
+        <div class="cam-presets" id="camPresets"></div>
+        <span class="cam-sep"></span>
+        <button type="button" class="cam-btn on" id="camAuto" title="自动缓速漂移 (A)">漂移</button>
+        <button type="button" class="cam-btn ico" id="camZoomOut" title="缩小 (−)">−</button>
+        <button type="button" class="cam-btn ico" id="camReset" title="复位镜头 (R)">⟲</button>
+        <button type="button" class="cam-btn ico" id="camZoomIn" title="放大 (+)">+</button>
+      </div>
+
+      <div class="coach" id="coach">
+        <span class="coach-ic">✥</span>
+        <span class="coach-txt"><b>拖拽</b> 环绕视角 · <b>滚轮</b> 锚点缩放 · <b>点击鲸体 / 浮标 / 节点</b> 锁定 · <b>双击</b> 复位</span>
+        <button type="button" id="coachClose">知道了</button>
+      </div>
+      <div class="gl-fallback" id="glFallback"><b>WebGL2 不可用</b><span>请使用支持 WebGL2 的 Chrome / Edge 打开；数据面板仍可正常回放。</span></div>
+    </section>
+
+    <aside class="rail rail-right">
+      <section class="panel pressure-panel">
+        <div class="p-head"><span class="idx">03</span><span class="p-cn">耐压壳</span><span class="p-en">PRESSURE / CONTEXT</span><span class="p-meta" id="pressureMeta">—</span></div>
+        <div class="p-body pressure-body">
+          <div class="pressure-hero">
+            <div class="depth-block">
+              <div class="kick">DIVE DEPTH <span>· 深度 = 上下文压力</span></div>
+              <div class="depth-num"><span id="depthVal">−9,428</span><small>m</small></div>
+              <div class="depth-sub"><span class="depth-zone" id="depthZone">HADAL ZONE</span><span id="depthSub">上下文 12%</span></div>
+            </div>
+            <div class="gauge-wrap">
+              <canvas id="gauge" width="280" height="280"></canvas>
+              <div class="gauge-center"><b id="pressurePct">12%</b><span>CONTEXT</span></div>
+            </div>
+          </div>
+          <div class="ctx-meter">
+            <div class="ctx-meta"><span>CONTEXT PRESSURE</span><b id="ctxTokens">15.4k / 128k</b></div>
+            <div class="pr-segs" id="prSegs"></div>
+          </div>
+          <div class="metric-grid">
+            <div class="m-cell"><span>TOKENS IN · 输入</span><b class="c-cyan" id="tokIn">0</b></div>
+            <div class="m-cell"><span>TOKENS OUT · 输出</span><b class="c-violet" id="tokOut">0</b></div>
+            <div class="m-cell"><span>CACHE HIT · 缓存</span><b class="c-mint" id="tokHit">0<small>%</small></b><div class="mini-bar"><i id="hitBar"></i></div></div>
+            <div class="m-cell"><span>EST. COST · 估算</span><b class="c-gold" id="tokCost">¥0.00<small> ≈</small></b></div>
+          </div>
+          <div class="compact-foot">
+            <span class="cf-label"><i></i>BALLAST · 减压上浮</span>
+            <span class="cf-count"><b id="compactCnt">0</b> 次</span>
+            <em id="compactLast">尚未触发</em>
+          </div>
+        </div>
+      </section>
+      <section class="panel deliver-panel">
+        <div class="p-head"><span class="idx">04</span><span class="p-cn">产出浮标</span><span class="p-en">BUOYS / DELIVERABLES</span><span class="p-meta" id="buoyMeta">—</span></div>
+        <div class="p-body deliver-body">
+          <div class="mini-title"><span>DELIVERABLES</span><i></i><em>交付物</em></div>
+          <div id="buoyList" class="buoy-list"></div>
+          <div class="mini-title job-title"><span>SUBMERSIBLES</span><i></i><em>后台任务</em></div>
+          <div id="jobList"></div>
+          <div class="deliver-foot"><i></i><span id="deliverFoot">声呐值守 · 等待交付</span><em>ABYSSAL ECHO</em></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <section class="deck">
+    <section class="panel stream-panel">
+      <div class="p-head"><span class="idx">05</span><span class="p-cn">回波流</span><span class="p-en">ECHO STREAM · TOOL CALLS / 24S</span><span class="p-meta" id="wfMeta">—</span></div>
+      <div class="wf-wrap"><canvas id="waterfall"></canvas><div class="wf-tip" id="wfTip"></div></div>
+    </section>
+    <section class="panel blackbox-panel">
+      <div class="p-head"><span class="idx">06</span><span class="p-cn">黑匣子</span><span class="p-en">BLACK BOX · RAW DSH EVENTS</span><span class="p-meta" id="bbMeta">—</span></div>
+      <div class="bb-body" id="blackbox"></div>
+    </section>
+  </section>
+
+  <footer class="transport">
+    <div class="t-left">
+      <span class="t-live"><i></i>ECHO LINK</span>
+      <span class="t-sep">/</span><span>REPLAY</span>
+      <span class="t-sep">/</span><span>150s LOOP</span>
+    </div>
+    <div class="t-center">
+      <button type="button" class="t-btn" id="btnPrev" title="上一关键节拍">⏮</button>
+      <button type="button" class="t-btn play" id="btnPlay" title="播放 / 暂停 (Space)"><span class="ic-pause"></span><span class="ic-play"></span></button>
+      <button type="button" class="t-btn" id="btnNext" title="下一关键节拍">⏭</button>
+      <button type="button" class="t-btn wide" id="btnSpeed" title="播放速度 (1×/2×/4×)">1×</button>
+      <div class="timeline" id="timeline" role="slider" aria-label="回放时间轴">
+        <div class="tl-rail"><div class="tl-fill" id="tlFill"></div><div class="tl-marks" id="tlMarks"></div><div class="tl-hover" id="tlHover"></div><div class="tl-head" id="tlHead"></div></div>
+      </div>
+      <div class="t-time" id="timeNow">00:00 <span>/ 02:30</span></div>
+    </div>
+    <div class="t-right">
+      <span><kbd>SPACE</kbd> 播放</span><span><kbd>DRAG</kbd> 环绕</span><span><kbd>WHEEL</kbd> 缩放</span><span><kbd>I</kbd> 手册</span><span><kbd>H</kbd> 沉浸</span>
+    </div>
+  </footer>
+</div>
+
+<div class="floating-tip" id="hoverTip"></div>
+<div class="floating-tip tl-tip" id="tlTip"></div>
+
+<div class="codex-mask" id="codexMask"></div>
+<aside class="codex" id="codex" aria-label="作战手册">
+  <div class="cx-head">
+    <div>
+      <div class="cx-kicker">FIELD MANUAL / 作战手册</div>
+      <div class="cx-t">ABYSSAL ECHO <em>CODEX</em></div>
+    </div>
+    <button type="button" class="cx-close" id="cxClose" aria-label="关闭手册">✕</button>
+  </div>
+  <div class="cx-tabs" id="cxTabs">
+    <button type="button" data-tab="why" class="on">① 主题 WHY</button>
+    <button type="button" data-tab="map">② 数据映射 MAP</button>
+    <button type="button" data-tab="arch">③ 插件形态 ARCH</button>
+    <button type="button" data-tab="play">④ 操作 &amp; 避坑</button>
+  </div>
+  <div class="cx-body" id="cxBody"></div>
+</aside>
+
+<div id="intro">
+  <div class="intro-aurora"></div>
+  <div class="intro-grid"></div>
+  <div class="intro-inner">
+    <div class="i-pre">DEEPSEEK HARNESS <i>·</i> AGENT COMMAND DECK</div>
+    <div class="i-cn">深渊回响</div>
+    <div class="i-en">ABYSSAL ECHO</div>
+    <div class="i-line"></div>
+    <div class="i-sub">把看不见的 Agent 运行，变成一片听得见的深海</div>
+  </div>
+  <div class="intro-foot">
+    <span>DSH 0.4 EVENT SHAPES <i>·</i> WEBGL2 HOLO-OCEAN <i>·</i> REPLAY CONCEPT</span>
+    <span class="intro-signal"><i></i>SONAR ARRAY INITIALIZING</span>
+  </div>
+  <button type="button" id="introSkip" class="intro-skip">跳过片头 <kbd>SPACE</kbd></button>
+</div>
+<div id="outro">
+  <div class="o-cn">深渊回响</div>
+  <div class="o-en">ABYSSAL ECHO</div>
+  <div class="o-line"></div>
+  <div class="o-sub">把看不见的 Agent 运行，变成一片听得见的深海</div>
+  <div class="o-meta">DSH AGENT 作战大屏 · REPLAY CONCEPT · WEBGL2</div>
+</div>
+<div id="filmfade"></div>
+<script>/*__JS__*/</script>
+</body>
+</html>

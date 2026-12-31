@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: Host smoke · ${{ matrix.os }} · Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        node: [ 20, 24 ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Offline Host smoke (92 assertions, zero deps)
+        run: node scripts/host-smoke.mjs
+      - name: Rebuild single-file screen
+        run: node scripts/build.mjs
+      - name: Pack installer tarball
+        run: node scripts/pack.mjs "${{ runner.temp }}/ae-pack"
+      - name: Extracted package smoke
+        shell: bash
+        run: |
+          mkdir -p "${{ runner.temp }}/ae-extract" && tar -xzf "${{ runner.temp }}/ae-pack/dsh-abyssal-echo-1.0.0.tgz" -C "${{ runner.temp }}/ae-extract"
+          node "${{ runner.temp }}/ae-extract/package/scripts/host-smoke.mjs"

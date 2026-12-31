@@ -1,0 +1,25 @@
+# dsh-abyssal-echo bundle patch
+# 一个包，两半：Host 半片（只读事件订阅 + Telemetry Hub + SSE + 路由 + 屏幕文档）
+# 与 Web Client 半片（入口按钮 + 全屏覆盖层 + 设置页）。两半共享同一份设置文件。
+- insert:
+    - id: abyssal-echo
+      name: 'dsh-abyssal-echo'
+      config:
+        # 插件总开关（关闭后入口按钮与大屏均不出现，路由仍可用于诊断）
+        enabled: true
+        # 是否接入 DSH 会话的实时事件数据：live = 接入实时会话；replay = 离线 150 秒回放演示
+        dataSource: live
+        # 实时模式下跟随哪个会话：auto = 自动跟随最近活跃的根会话；或填写具体 session id
+        follow: auto
+        # standard = 工具名 + ≤32 字摘要（不含对话正文）；ghost = 隐身模式，全部替换为类型名
+        privacy: standard
+        # 大屏环境音效默认开关（浏览器需要一次点击 / 按键才能起音；大屏内 M 键可随时切换）
+        sound: false
+        # full = 完整动效；reduce = 减少动态（关闭 CSS 动画 / 过渡）
+        motion: full
+        # DSH 窗口右下角悬浮入口按钮
+        launcher: true
+        # Ctrl/Cmd + Shift + B 开关大屏覆盖层
+        hotkey: true
+        # 黑匣子：把只读事件元数据（已脱敏摘要）环形写入 ~/.dsh/abyssal-echo/blackbox/<session>.jsonl（8MB 轮转）
+        blackbox: true
